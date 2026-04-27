@@ -32,29 +32,110 @@
   margin: 0;
 }
 
+.catalog__toolbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalog__toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .catalog__filter-toggle {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: white;
+  padding: 0.6rem 1rem;
+  background: #ffffff;
   color: #1a1a1a;
-  border: none;
+  border: 1px solid #d1d5db;
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.catalog__filter-toggle:hover {
+  background: #f9f9f9;
+}
+
+.catalog__count {
+  color: #666;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.catalog__sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.catalog__sort-label {
+  color: #666;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.catalog__sort-select {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  background: #ffffff;
+  cursor: pointer;
+  outline: none;
+}
+
+.catalog__sort-select:focus {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
 }
 
 .catalog__filters {
-  display: grid;
+  display: none; /* Скрыты по умолчанию */
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
   padding: 1.5rem;
   border-radius: 12px;
   margin-bottom: 2rem;
-  border: #1a1a1a 1px 1px 1px 1px;
+  border: 1px solid #e0e0e0;
   background: white;
+}
+
+.catalog__filters--open {
+  display: grid;
+}
+
+.catalog__filter-actions {
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (max-width: 768px) {
+  .catalog__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .catalog__sort {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .catalog__sort-select {
+    max-width: 160px;
+  }
+
+  .catalog__filters {
+    grid-template-columns: 1fr;
+  }
 }
 
 .catalog__filter-group {

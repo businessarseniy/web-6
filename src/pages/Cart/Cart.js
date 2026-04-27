@@ -8,7 +8,7 @@ import './Cart.css';
 
 const Cart = () => {
   const { cart, getCartCount, getCartTotal, clearCart } = useCart();
-  const { subtotal, discount, total } = getCartTotal();
+  const { subtotal, discount, total, tax } = getCartTotal();
 
   if (cart.items.length === 0) {
     return (
@@ -57,6 +57,11 @@ const Cart = () => {
             <div className="cart__summary-row">
               <span>Subtotal</span>
               <span>${subtotal}</span>
+            </div>
+
+            <div className="cart__summary-row">
+              <span>Tax (8%)</span>
+              <span>${tax}</span>
             </div>
             
             {parseFloat(discount) > 0 && (

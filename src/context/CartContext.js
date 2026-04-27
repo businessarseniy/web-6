@@ -140,10 +140,12 @@ export const CartProvider = ({ children }) => {
       (total, item) => total + item.price * item.quantity,
       0
     );
-    const discount = (subtotal * state.discount) / 100;
+    const tax = subtotal * 0.08;
+    const discount = ((subtotal + tax) * state.discount) / 100;
     return {
       subtotal: subtotal.toFixed(2),
       discount: discount.toFixed(2),
+      tax: tax.toFixed(2),
       total: (subtotal - discount).toFixed(2)
     };
   };

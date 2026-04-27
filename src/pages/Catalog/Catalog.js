@@ -2,12 +2,12 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import ProductCard from '../../components/ProductCard/ProductCard';
-import { FiFilter, FiX } from 'react-icons/fi';
+import { FiFilter, FiX, FiSliders } from 'react-icons/fi';
 import productsData from '../../data/products.json';
 import './Catalog.css';
 
 const Catalog = () => {
-  const [sortBy, setSortBy] = useState('featured');
+  const [sortBy, setSortBy] = useState('name-asc');
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [ratingFilter, setRatingFilter] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
@@ -50,7 +50,7 @@ const Catalog = () => {
   }, [sortBy, priceRange, ratingFilter]);
 
   const clearFilters = () => {
-    setSortBy('featured');
+    setSortBy('name-asc');
     setPriceRange({ min: '', max: '' });
     setRatingFilter(0);
   };
@@ -66,78 +66,78 @@ const Catalog = () => {
             </p>
           </div>
         </div>
-        <div className="catalog__header">
-          <div className="catalog__header">
+
+        <div className="catalog__toolbar">
+          <div className="catalog__toolbar-left">
             <button
               className="catalog__filter-toggle"
               onClick={() => setShowFilters(!showFilters)}
             >
-              {showFilters ? <FiX size={20} /> : <FiFilter size={20} />}
-              <span>Filters</span>
+              <FiSliders size={18} />
+              <span>Show Filters</span>
             </button>
-            <div className="catalog__count">
+            <span className="catalog__count">
               Showing {filteredAndSortedProducts.length} products
-            </div>
+            </span>
           </div>
-          <div className="catalog__filter-group-sort">
-            <label className="catalog__filter-label">Sort by</label>
+
+          <div className="catalog__sort">
+            <label className="catalog__sort-label">Sort by:</label>
             <select
-              className="catalog__filter-select"
+              className="catalog__sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
             >
-              <option value="featured">Featured</option>
-              <option value="name-asc">Name: A to Z</option>
-              <option value="name-desc">Name: Z to A</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name (A-Z)</option>
+              <option value="price-asc">Price (Low to High)</option>
+              <option value="price-desc">Price (High to Low)</option>
             </select>
           </div>
         </div>
 
-        {showFilters &&
-          <div className={`catalog__filters`}>
-
-            <div className="catalog__filter-group">
-              <label className="catalog__filter-label">Price Range</label>
-              <div className="catalog__price-inputs">
-                <input
-                  type="number"
-                  placeholder="Min"
-                  className="catalog__price-input"
-                  value={priceRange.min}
-                  onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
-                />
-                <span className="catalog__price-separator">to</span>
-                <input
-                  type="number"
-                  placeholder="Max"
-                  className="catalog__price-input"
-                  value={priceRange.max}
-                  onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
-                />
-              </div>
+        <div className={`catalog__filters ${showFilters ? 'catalog__filters--open' : ''}`}>
+          <div className="catalog__filter-group">
+            <label className="catalog__filter-label">Price Range</label>
+            <div className="catalog__price-inputs">
+              <input
+                type="number"
+                placeholder="Min"
+                className="catalog__price-input"
+                value={priceRange.min}
+                onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
+              />
+              <span className="catalog__price-separator">to</span>
+              <input
+                type="number"
+                placeholder="Max"
+                className="catalog__price-input"
+                value={priceRange.max}
+                onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
+              />
             </div>
+          </div>
 
-            <div className="catalog__filter-group">
-              <label className="catalog__filter-label">Minimum Rating</label>
-              <div className="catalog__rating-filters">
-                {[5, 4, 3, 2, 1].map(rating => (
-                  <button
-                    key={rating}
-                    className={`catalog__rating-btn ${ratingFilter === rating ? 'catalog__rating-btn--active' : ''}`}
-                    onClick={() => setRatingFilter(ratingFilter === rating ? 0 : rating)}
-                  >
-                    {rating}
-                  </button>
-                ))}
-              </div>
+          <div className="catalog__filter-group">
+            <label className="catalog__filter-label">Minimum Rating</label>
+            <div className="catalog__rating-filters">
+              {[5, 4, 3, 2, 1].map(rating => (
+                <button
+                  key={rating}
+                  className={`catalog__rating-btn ${ratingFilter === rating ? 'catalog__rating-btn--active' : ''}`}
+                  onClick={() => setRatingFilter(ratingFilter === rating ? 0 : rating)}
+                >
+                  {rating}
+                </button>
+              ))}
             </div>
+          </div>
 
-          <button className="catalog__clear-btn" onClick={clearFilters}>
-            Clear Filters
-          </button>
-        </div>}
+          <div className="catalog__filter-actions">
+            <button className="catalog__clear-btn" onClick={clearFilters}>
+              Clear Filters
+            </button>
+          </div>
+        </div>
 
         <div className="catalog__grid">
           {filteredAndSortedProducts.map(product => (
