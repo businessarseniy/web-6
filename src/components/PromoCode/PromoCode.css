@@ -1,0 +1,73 @@
+.promo {
+  margin-top: 1.5rem;
+}
+
+.promo__input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+
+.promo__icon {
+  color: #999;
+  margin-left: 0.5rem;
+}
+
+.promo__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.promo__input::placeholder {
+  color: #999;
+}
+
+.promo__apply-btn {
+  padding: 0.5rem 1rem;
+  background: #1a1a1a;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+}
+
+.promo__apply-btn:hover {
+  background: #333;
+}
+
+.promo__apply-btn--remove {
+  background: #666;
+}
+
+.promo__apply-btn--remove:hover {
+  background: #ff4444;
+}
+
+.promo__error {
+  color: #ff4444;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0 0;
+  animation: shake 0.3s ease;
+}
+
+.promo__success {
+  color: #27ae60;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0 0;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
