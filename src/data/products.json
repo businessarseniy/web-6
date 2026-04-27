@@ -1,0 +1,94 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Exterior Paint Set",
+      "category": "Paint & Coatings",
+      "price": 45.99,
+      "rating": 3.5,
+      "description": "High-quality exterior paint set for professional and DIY projects. Includes 5 gallons of premium weather-resistant paint in your choice of colors. Perfect for home exterior renovations.",
+      "extendedDescription": "Our Exterior Paint Set is specially formulated to withstand harsh weather conditions while maintaining its vibrant color. The set includes: 5 gallons of premium latex paint, 2 professional-grade brushes, 1 roller with extension pole, and detailed application instructions. Features UV protection, mold resistance, and a 15-year warranty against peeling.",
+      "images": [
+        "https://images.unsplash.com/photo-1673297821205-e0575bbc2ab7?w=600",
+        "https://images.unsplash.com/photo-1673297821205-e0575bbc2ab7?w=600",
+        "https://images.unsplash.com/photo-1673297821205-e0575bbc2ab7?w=600"
+      ],
+      "inStock": true
+    },
+    {
+      "id": 2,
+      "name": "Plywood Sheets",
+      "category": "Wood & Lumber",
+      "price": 52.99,
+      "rating": 4.5,
+      "description": "Premium grade plywood sheets for construction and woodworking. Each sheet measures 4x8 feet with smooth sanded surface on both sides.",
+      "extendedDescription": "Our premium plywood sheets are manufactured from selected hardwood veneers, ensuring consistent quality and strength. Specifications: 4' x 8' x 3/4' thickness, sanded both sides, exterior grade adhesive, moisture resistant. Ideal for cabinetry, subflooring, and general construction. Each sheet undergoes rigorous quality control for flatness and structural integrity.",
+      "images": [
+        "https://images.unsplash.com/photo-1704167674713-649193461719?w=600",
+        "https://images.unsplash.com/photo-1704167674713-649193461719?w=600",
+        "https://images.unsplash.com/photo-1704167674713-649193461719?w=600"
+      ],
+      "inStock": true
+    },
+    {
+      "id": 3,
+      "name": "Premium Cement Bags",
+      "category": "Cement & Concrete",
+      "price": 24.99,
+      "rating": 5.0,
+      "description": "Industrial-grade Portland cement for professional construction projects. 94lb bags with consistent quality and fast setting time.",
+      "extendedDescription": "Our Premium Cement is Type I/II Portland cement suitable for general concrete construction, mortar, stucco, and grout. Each 94lb (42.6 kg) bag provides excellent workability and strength development. Features: Compressive strength of 4000+ PSI at 28 days, meets ASTM C150 standards, low alkali content for durability. Perfect for foundations, driveways, and structural applications.",
+      "images": [
+        "https://images.unsplash.com/photo-1718117075248-3d3c3cd65264?w=600",
+        "https://images.unsplash.com/photo-1718117075248-3d3c3cd65264?w=600",
+        "https://images.unsplash.com/photo-1718117075248-3d3c3cd65264?w=600"
+      ],
+      "inStock": true
+    },
+    {
+      "id": 4,
+      "name": "Premium Lumber Planks",
+      "category": "Wood & Lumber",
+      "price": 89.99,
+      "rating": 4.5,
+      "description": "Kiln-dried hardwood lumber planks for fine woodworking and construction. Available in oak, maple, and walnut varieties.",
+      "extendedDescription": "Our premium lumber planks are carefully selected and kiln-dried to ensure optimal moisture content for stability. Each plank measures 1' x 6' x 8', smooth four sides (S4S), with minimal knots and defects. Suitable for furniture making, trim work, and architectural details. Wood species available: Red Oak, Hard Maple, and Black Walnut. Moisture content: 6-8%.",
+      "images": [
+        "https://images.unsplash.com/photo-1764025390519-1ccc15d719a8?w=600",
+        "https://images.unsplash.com/photo-1764025390519-1ccc15d719a8?w=600",
+        "https://images.unsplash.com/photo-1764025390519-1ccc15d719a8?w=600"
+      ],
+      "inStock": true
+    },
+    {
+      "id": 5,
+      "name": "Red Clay Bricks",
+      "category": "Bricks & Blocks",
+      "price": 0.89,
+      "rating": 4.0,
+      "description": "Traditional red clay bricks for masonry and construction. Standard size with excellent durability and thermal properties.",
+      "extendedDescription": "Our Red Clay Bricks are manufactured from natural clay and fired at high temperatures for superior strength and durability. Standard modular size: 3-5/8' x 2-1/4' x 7-5/8'. Features: Compressive strength exceeding 3000 PSI, excellent fire resistance (Class A rating), low water absorption (under 8%), and superior thermal mass properties. Sold individually, perfect for walls, patios, and decorative projects.",
+      "images": [
+        "https://images.unsplash.com/photo-1761358270922-5a4df4ab9782?w=600",
+        "https://images.unsplash.com/photo-1761358270922-5a4df4ab9782?w=600",
+        "https://images.unsplash.com/photo-1761358270922-5a4df4ab9782?w=600"
+      ],
+      "inStock": true
+    },
+    {
+      "id": 6,
+      "name": "Steel I-Beams",
+      "category": "Steel & Metal",
+      "price": 349.99,
+      "rating": 5.0,
+      "description": "Structural steel I-beams for heavy construction and industrial applications. Available in various sizes and load ratings.",
+      "extendedDescription": "Our Steel I-Beams are manufactured to ASTM A992/A572 Grade 50 standards for structural applications. Standard size: W8x10 (8' depth, 10 lbs/ft), length: 20 feet. Features: Minimum yield strength of 50,000 PSI, hot-rolled finish, excellent weldability, and uniform cross-section. Suitable for building frames, bridges, and heavy load-bearing structures. Each beam includes mill test certification.",
+      "images": [
+        "https://images.unsplash.com/photo-1707236527163-bd3478178466?w=600",
+        "https://images.unsplash.com/photo-1707236527163-bd3478178466?w=600",
+        "https://images.unsplash.com/photo-1707236527163-bd3478178466?w=600"
+      ],
+      "inStock": true
+    }
+  ]
+}
