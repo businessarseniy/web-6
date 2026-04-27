@@ -1,0 +1,191 @@
+.footer {
+  background: #111827;
+  color: #d1d5db;
+  margin-top: auto;
+}
+
+.footer__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.footer__column {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer__title {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.footer__text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  color: #9ca3af;
+}
+
+/* Социальные сети */
+.footer__social {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.footer__social-link {
+  color: #9ca3af;
+  transition: color 0.3s ease, transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer__social-link:hover {
+  color: #ff6b35;
+  transform: translateY(-2px);
+}
+
+/* Ссылки */
+.footer__links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer__link {
+  color: #9ca3af;
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.3s ease;
+  display: inline-block;
+}
+
+.footer__link:hover {
+  color: #ff6b35;
+}
+
+/* Рассылка */
+.footer__newsletter {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.footer__input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.footer__input::placeholder {
+  color: #6b7280;
+}
+
+.footer__input:focus {
+  border-color: #ff6b35;
+}
+
+.footer__newsletter-btn {
+  padding: 0.5rem 1rem;
+  background: #ea580c;
+  border: none;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.footer__newsletter-btn:hover {
+  background: #c2410c;
+}
+
+/* Контактная информация */
+.footer__contact {
+  border-top: 1px solid #1f2937;
+  padding: 2rem 0;
+  margin-bottom: 2rem;
+}
+
+.footer__contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.footer__contact-item {
+  text-align: left;
+}
+
+.footer__contact-label {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.footer__contact-value {
+  color: #9ca3af;
+  font-size: 0.875rem;
+}
+
+/* Нижняя часть */
+.footer__bottom {
+  border-top: 1px solid #1f2937;
+  padding-top: 2rem;
+  text-align: center;
+}
+
+.footer__bottom p {
+  color: #6b7280;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Адаптивность */
+@media (max-width: 1024px) {
+  .footer__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .footer__container {
+    padding: 2rem 1rem;
+  }
+
+  .footer__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .footer__contact-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .footer__contact-item {
+    text-align: center;
+  }
+
+  .footer__social {
+    justify-content: center;
+  }
+}
