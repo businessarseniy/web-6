@@ -30,17 +30,19 @@ const normalize = (data) => ({
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(emptyCart);
-  const [loaded, setLoaded] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // выход из аккаунта: корзина конкретного пользователя не должна
-  // оставаться на экране у следующего (гостевого) пользователя
+  // при смене пользователя: вошли — подтягиваем свою корзину с сервера,
+  // вышли — сбрасываем (корзина другого пользователя не должна оставаться на экране)
   useEffect(() => {
     if (!user) {
       setCart(emptyCart);
-      setLoaded(false);
+      return;
     }
+    getCart()
+      .then((d) => setCart(normalize(d)))
+      .catch(() => {});
   }, [user]);
 
   //Thunk-подход: API-вызов создаётся ТОЛЬКО после проверки токена,
@@ -49,12 +51,6 @@ export const CartProvider = ({ children }) => {
     if (!localStorage.getItem('token')) {
       navigate('/login');
       return;
-    }
-    if (!loaded) {
-      getCart()
-        .then((d) => setCart(normalize(d)))
-        .catch(() => {})
-        .finally(() => setLoaded(true));
     }
     makeRequest()
       .then((d) => setCart(normalize(d)))
