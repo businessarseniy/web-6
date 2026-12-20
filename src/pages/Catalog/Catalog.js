@@ -16,22 +16,45 @@ const SORT_MAP = {
 };
 
 const Catalog = () => {
-  const [searchParams] = useSearchParams();
+  // Все фильтры, сортировка и страница живут в URL — переживают F5 и шарятся ссылкой
+  const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') || '';
+  const sortBy = searchParams.get('sort') || 'name-asc';
+  const priceRange = {
+    min: searchParams.get('min_price') || '',
+    max: searchParams.get('max_price') || '',
+  };
+  const ratingFilter = parseInt(searchParams.get('min_rating') || '0', 10) || 0;
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
 
-  const [sortBy, setSortBy] = useState('name-asc');
-  const [priceRange, setPriceRange] = useState({ min: '', max: '' });
-  const [ratingFilter, setRatingFilter] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
-  const [page, setPage] = useState(1);
 
   const [data, setData] = useState({ items: [], meta: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setPage(1);
-  }, [search, sortBy, priceRange.min, priceRange.max, ratingFilter]);
+  const updateParams = (fn) => {
+    const next = new URLSearchParams(searchParams);
+    fn(next);
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSortBy = (value) =>
+    updateParams((n) => { n.set('sort', value); n.delete('page'); });
+
+  const setPrice = (which, value) =>
+    updateParams((n) => {
+      value ? n.set(which, value) : n.delete(which);
+      n.delete('page');
+    });
+
+  const setRatingFilter = (rating) =>
+    updateParams((n) => {
+      rating ? n.set('min_rating', rating) : n.delete('min_rating');
+      n.delete('page');
+    });
+
+  const setPage = (p) => updateParams((n) => n.set('page', p));
 
   useEffect(() => {
     setLoading(true);
@@ -47,16 +70,13 @@ const Catalog = () => {
       .then((d) => setData({ items: d.items.map(mapProduct), meta: d.meta }))
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [page, search, sortBy, priceRange.min, priceRange.max, ratingFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const products = data.items;
   const meta = data.meta;
 
-  const clearFilters = () => {
-    setSortBy('name-asc');
-    setPriceRange({ min: '', max: '' });
-    setRatingFilter(0);
-  };
+  const clearFilters = () => setSearchParams({}, { replace: true });
 
   return (
     <div className="catalog">
@@ -110,7 +130,7 @@ const Catalog = () => {
                 placeholder="Min"
                 className="catalog__price-input"
                 value={priceRange.min}
-                onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
+                onChange={(e) => setPrice('min_price', e.target.value)}
               />
               <span className="catalog__price-separator">to</span>
               <input
@@ -118,7 +138,7 @@ const Catalog = () => {
                 placeholder="Max"
                 className="catalog__price-input"
                 value={priceRange.max}
-                onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
+                onChange={(e) => setPrice('max_price', e.target.value)}
               />
             </div>
           </div>
