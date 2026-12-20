@@ -66,7 +66,7 @@ const Cart = () => {
             
             {parseFloat(discount) > 0 && (
               <div className="cart__summary-row cart__summary-row--discount">
-                <span>Discount ({cart.discount}%)</span>
+                <span>Discount ({cart.discount_percentage}%)</span>
                 <span>-${discount}</span>
               </div>
             )}

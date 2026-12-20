@@ -1,53 +1,56 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { useCart } from '../../context/CartContext';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../../components/ProductCard/ProductCard';
-import { FiFilter, FiX, FiSliders } from 'react-icons/fi';
-import productsData from '../../data/products.json';
+import { getProducts, mapProduct } from '../../api/client';
+import { FiSliders } from 'react-icons/fi';
 import './Catalog.css';
 
+const LIMIT = 12;
+
+// значения селекта фронта -> query-параметры API
+const SORT_MAP = {
+  'name-asc': { sort_by: 'title', order: 'asc' },
+  'name-desc': { sort_by: 'title', order: 'desc' },
+  'price-asc': { sort_by: 'price', order: 'asc' },
+  'price-desc': { sort_by: 'price', order: 'desc' },
+};
+
 const Catalog = () => {
+  const [searchParams] = useSearchParams();
+  const search = searchParams.get('search') || '';
+
   const [sortBy, setSortBy] = useState('name-asc');
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [ratingFilter, setRatingFilter] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(1);
 
-  const filteredAndSortedProducts = useMemo(() => {
-    let products = [...productsData.products];
+  const [data, setData] = useState({ items: [], meta: null });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-    // Filter by price range
-    if (priceRange.min !== '') {
-      products = products.filter(p => p.price >= parseFloat(priceRange.min));
-    }
-    if (priceRange.max !== '') {
-      products = products.filter(p => p.price <= parseFloat(priceRange.max));
-    }
+  useEffect(() => {
+    setPage(1);
+  }, [search, sortBy, priceRange.min, priceRange.max, ratingFilter]);
 
-    // Filter by rating
-    if (ratingFilter > 0) {
-      products = products.filter(p => p.rating >= ratingFilter);
-    }
+  useEffect(() => {
+    setLoading(true);
+    getProducts({
+      page,
+      limit: LIMIT,
+      search,
+      min_price: priceRange.min,
+      max_price: priceRange.max,
+      min_rating: ratingFilter,
+      ...SORT_MAP[sortBy],
+    })
+      .then((d) => setData({ items: d.items.map(mapProduct), meta: d.meta }))
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [page, search, sortBy, priceRange.min, priceRange.max, ratingFilter]);
 
-    // Sort
-    switch (sortBy) {
-      case 'name-asc':
-        products.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'name-desc':
-        products.sort((a, b) => b.name.localeCompare(a.name));
-        break;
-      case 'price-asc':
-        products.sort((a, b) => a.price - b.price);
-        break;
-      case 'price-desc':
-        products.sort((a, b) => b.price - a.price);
-        break;
-      default:
-        break;
-    }
-
-    return products;
-  }, [sortBy, priceRange, ratingFilter]);
+  const products = data.items;
+  const meta = data.meta;
 
   const clearFilters = () => {
     setSortBy('name-asc');
@@ -77,7 +80,9 @@ const Catalog = () => {
               <span>Show Filters</span>
             </button>
             <span className="catalog__count">
-              Showing {filteredAndSortedProducts.length} products
+              {meta
+                ? `Showing ${products.length} of ${meta.total_items} products`
+                : 'Loading...'}
             </span>
           </div>
 
@@ -89,6 +94,7 @@ const Catalog = () => {
               onChange={(e) => setSortBy(e.target.value)}
             >
               <option value="name-asc">Name (A-Z)</option>
+              <option value="name-desc">Name (Z-A)</option>
               <option value="price-asc">Price (Low to High)</option>
               <option value="price-desc">Price (High to Low)</option>
             </select>
@@ -139,17 +145,39 @@ const Catalog = () => {
           </div>
         </div>
 
+        {error && <p className="catalog__empty">API error: {error}</p>}
+
         <div className="catalog__grid">
-          {filteredAndSortedProducts.map(product => (
+          {products.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
-        {filteredAndSortedProducts.length === 0 && (
+        {!loading && products.length === 0 && !error && (
           <div className="catalog__empty">
             <p>No products found matching your criteria.</p>
             <button className="catalog__clear-btn" onClick={clearFilters}>
               Clear Filters
+            </button>
+          </div>
+        )}
+
+        {meta && meta.total_pages > 1 && (
+          <div className="catalog__pagination" style={{ display: 'flex', gap: 12, justifyContent: 'center', margin: '24px 0' }}>
+            <button
+              className="catalog__clear-btn"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Prev
+            </button>
+            <span>Page {meta.current_page} of {meta.total_pages}</span>
+            <button
+              className="catalog__clear-btn"
+              disabled={page >= meta.total_pages}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
             </button>
           </div>
         )}

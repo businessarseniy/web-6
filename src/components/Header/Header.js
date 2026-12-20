@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { FiShoppingCart, FiMenu, FiX } from 'react-icons/fi';
 import './Header.css';
 import SearchBar from '../SearchBar/SearchBar';
 
 const Header = () => {
   const { getCartCount } = useCart();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
   };
 
   return (
@@ -54,6 +62,23 @@ const Header = () => {
         </nav>
 
         <SearchBar />
+
+        <nav className={`header__nav ${isMenuOpen ? 'header__nav--open' : ''}`}>
+          {user?.role === 'admin' && (
+            <Link to="/admin" className="header__nav-link" onClick={() => setIsMenuOpen(false)}>
+              Admin
+            </Link>
+          )}
+        </nav>
+
+        {user ? (
+          <div className="header__user">
+            <span className="header__user-name">{user.email}</span>
+            <button className="header__logout-btn" onClick={handleLogout}>Logout</button>
+          </div>
+        ) : (
+          <Link to="/login" className="header__login-link">Sign in</Link>
+        )}
 
         <Link to="/cart" className="header__cart">
           <FiShoppingCart size={24} />

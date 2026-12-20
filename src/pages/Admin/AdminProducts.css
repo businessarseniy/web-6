@@ -1,0 +1,96 @@
+.admin {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.admin__title {
+  margin-top: 0;
+}
+
+.admin__message {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.admin__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 32px;
+}
+
+.admin__row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin__input {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.admin__btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #1f2937;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin__btn--secondary {
+  background: #6b7280;
+}
+
+.admin__btn--danger {
+  background: #dc2626;
+}
+
+.admin__btn--small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.admin__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin__table th,
+.admin__table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin__image-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin__upload-btn {
+  padding: 10px 16px;
+  border: 1px dashed #9ca3af;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  color: #374151;
+}
+
+.admin__upload-btn:hover {
+  border-color: #ff6b35;
+  color: #ff6b35;
+}

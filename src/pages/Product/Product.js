@@ -1,21 +1,41 @@
-// Product.js
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { getProduct, getProducts, mapProduct } from '../../api/client';
 import { FiShoppingCart, FiStar, FiChevronDown, FiChevronUp, FiChevronLeft, FiChevronRight, FiTruck, FiShield, FiPackage } from 'react-icons/fi';
-import productsData from '../../data/products.json';
 import './Product.css';
 
 const Product = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { addToCart, cart } = useCart();
   const [isSpecsOpen, setIsSpecsOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [currentImage, setCurrentImage] = useState(0);
-  
-  const product = productsData.products.find(p => p.id === parseInt(id));
-  
-  if (!product) {
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    setCurrentImage(0);
+    setNotFound(false);
+    getProduct(id)
+      .then((p) => setProduct(mapProduct(p)))
+      .catch(() => setNotFound(true));
+  }, [id]);
+
+  useEffect(() => {
+    getProducts({ limit: 8 })
+      .then((d) => {
+        const all = d.items.map(mapProduct).filter((p) => p.id !== product?.id);
+        const sameCategory = all.filter((p) => p.category === product?.category);
+        const rest = all.filter((p) => !sameCategory.includes(p));
+        setRelatedProducts([...sameCategory, ...rest].slice(0, 4));
+      })
+      .catch(() => {});
+  }, [product?.id]);
+
+  if (notFound) {
     return (
       <div className="product-not-found">
         <h2>Product not found</h2>
@@ -24,20 +44,11 @@ const Product = () => {
     );
   }
 
-  const isInCart = cart.items.some(item => item.id === product.id);
-  
-  // Get related products (same category, excluding current)
-  const relatedProducts = productsData.products
-    .filter(p => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
-
-  // If not enough related by category, fill with other products
-  if (relatedProducts.length < 4) {
-    const otherProducts = productsData.products
-      .filter(p => p.id !== product.id && !relatedProducts.find(rp => rp.id === p.id))
-      .slice(0, 4 - relatedProducts.length);
-    relatedProducts.push(...otherProducts);
+  if (!product) {
+    return <div className="product"><div className="product__container"><p>Loading...</p></div></div>;
   }
+
+  const isInCart = cart.items.some(item => item.id === product.id);
 
   const handleAddToCart = () => {
     for (let i = 0; i < quantity; i++) {
@@ -57,7 +68,7 @@ const Product = () => {
     const stars = [];
     const fullStars = Math.floor(rating);
     const halfStar = rating % 1 >= 0.5;
-    
+
     for (let i = 1; i <= 5; i++) {
       if (i <= fullStars) {
         stars.push(
@@ -80,7 +91,7 @@ const Product = () => {
           <FiStar
             key={i}
             size={size}
-            className="product__star"
+            className="product__star product__star"
           />
         );
       }
@@ -88,7 +99,7 @@ const Product = () => {
     return stars;
   };
 
-  const images = product.images || [product.image];
+  const images = product.images || [];
   const currentPhoto = images[currentImage];
 
   const nextImage = () => {
@@ -108,25 +119,25 @@ const Product = () => {
           <span className="product__breadcrumbs-separator">/</span>
           <span className="product__breadcrumbs-current">{product.name}</span>
         </nav>
-        
+
         <div className="product__layout">
           {/* Gallery */}
           <div className="product__gallery">
             <div className="product__gallery-main">
-              <img 
-                src={currentPhoto} 
+              <img
+                src={currentPhoto}
                 alt={`${product.name} - view ${currentImage + 1}`}
                 className="product__gallery-image"
               />
               {images.length > 1 && (
                 <>
-                  <button 
+                  <button
                     className="product__gallery-nav product__gallery-nav--prev"
                     onClick={prevImage}
                   >
                     <FiChevronLeft size={20} />
                   </button>
-                  <button 
+                  <button
                     className="product__gallery-nav product__gallery-nav--next"
                     onClick={nextImage}
                   >
@@ -135,7 +146,7 @@ const Product = () => {
                 </>
               )}
             </div>
-            
+
             {/* Thumbnails */}
             {images.length > 1 && (
               <div className="product__gallery-thumbnails">
@@ -145,8 +156,8 @@ const Product = () => {
                     className={`product__gallery-thumb ${index === currentImage ? 'product__gallery-thumb--active' : ''}`}
                     onClick={() => setCurrentImage(index)}
                   >
-                    <img 
-                      src={img} 
+                    <img
+                      src={img}
                       alt={`${product.name} view ${index + 1}`}
                       className="product__gallery-thumb-image"
                     />
@@ -155,12 +166,12 @@ const Product = () => {
               </div>
             )}
           </div>
-          
+
           {/* Product Info */}
           <div className="product__info">
             <span className="product__category">{product.category}</span>
             <h1 className="product__title">{product.name}</h1>
-            
+
             {/* Rating */}
             <div className="product__rating">
               <div className="product__stars">
@@ -168,13 +179,13 @@ const Product = () => {
               </div>
               <span className="product__rating-value">({product.rating})</span>
             </div>
-            
+
             {/* Price */}
             <div className="product__price-wrapper">
               <span className="product__price">${product.price.toFixed(2)}</span>
               <span className="product__price-unit">/unit</span>
             </div>
-            
+
             {/* Badges */}
             <div className="product__badges">
               <div className="product__badge">
@@ -199,12 +210,12 @@ const Product = () => {
                 </div>
               </div>
             </div>
-            
+
             {/* Quantity */}
             <div className="product__quantity">
               <label className="product__quantity-label">Quantity</label>
               <div className="product__quantity-controls">
-                <button 
+                <button
                   className="product__quantity-btn"
                   onClick={() => handleQuantityChange(quantity - 1)}
                   disabled={quantity <= 1}
@@ -218,7 +229,7 @@ const Product = () => {
                   onChange={(e) => handleQuantityChange(e.target.value)}
                   className="product__quantity-input"
                 />
-                <button 
+                <button
                   className="product__quantity-btn"
                   onClick={() => handleQuantityChange(quantity + 1)}
                 >
@@ -226,7 +237,7 @@ const Product = () => {
                 </button>
               </div>
             </div>
-            
+
             {/* Action Buttons */}
             <div className="product__actions">
               <button
@@ -236,17 +247,20 @@ const Product = () => {
                 <FiShoppingCart size={20} />
                 <span>{isInCart ? 'In Cart' : 'Add to Cart'}</span>
               </button>
-              <button className="product__buy-btn">
+              <button className="product__buy-btn" onClick={() => {
+                addToCart(product);
+                navigate('/cart');
+              }}>
                 Buy Now
               </button>
             </div>
-            
+
             {/* Description */}
             <div className="product__description">
               <h2 className="product__description-title">Description</h2>
               <p className="product__description-text">{product.description}</p>
             </div>
-            
+
             {/* Technical Specifications Accordion */}
             <div className="product__accordion">
               <button
@@ -264,28 +278,28 @@ const Product = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="product__related">
             <h2 className="product__related-title">Related Products</h2>
             <div className="product__related-grid">
               {relatedProducts.map(relatedProduct => (
-                <Link 
-                  key={relatedProduct.id} 
+                <Link
+                  key={relatedProduct.id}
                   to={`/product/${relatedProduct.id}`}
                   className="product__related-card"
                 >
                   <div className="product__related-image">
-                    <img 
-                      src={relatedProduct.image || relatedProduct.images?.[0]} 
+                    <img
+                      src={relatedProduct.image || relatedProduct.images?.[0]}
                       alt={relatedProduct.name}
                     />
                   </div>
                   <div className="product__related-info">
                     <h3 className="product__related-name">{relatedProduct.name}</h3>
                     <div className="product__related-rating">
-                      {renderStars(relatedProduct.rating, 14).map((star, i) => 
+                      {renderStars(relatedProduct.rating, 14).map((star, i) =>
                         React.cloneElement(star, { className: star.props.className.replace('product__star', 'product__related-star').replace('--filled', '--filled') })
                       )}
                       <span className="product__related-rating-text">({relatedProduct.rating})</span>

@@ -1,8 +1,22 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import './SearchBar.css';
 
 const SearchBar = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const onChange = (e) => {
+    const value = e.target.value;
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set('search', value);
+    } else {
+      next.delete('search');
+    }
+    setSearchParams(next, { replace: true });
+  };
+
   return (
     <div className="search-bar">
       <div className="search-bar__input-wrapper">
@@ -11,7 +25,8 @@ const SearchBar = () => {
           type="text"
           placeholder="Search products..."
           className="search-bar__input"
-          readOnly
+          value={searchParams.get('search') || ''}
+          onChange={onChange}
         />
       </div>
     </div>

@@ -332,7 +332,7 @@
 .product__add-btn {
   width: 100%;
   padding: 1rem;
-  background: #ccc;
+  background: #ff6b35;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -353,7 +353,7 @@
 }
 
 .product__add-btn--in-cart {
-  background: #ff6b35;
+  background: #9ca3af;
 }
 
 .product__buy-btn {

@@ -1,167 +1,85 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  getCart, addCartItem, updateCartItem, deleteCartItem, applyPromoCode,
+} from '../api/client';
 
 const CartContext = createContext();
 
-const cartReducer = (state, action) => {
-  let newState;
-  
-  switch (action.type) {
-    case 'ADD_TO_CART':
-      const existingItem = state.items.find(item => item.id === action.payload.id);
-      if (existingItem) {
-        newState = {
-          ...state,
-          items: state.items.map(item =>
-            item.id === action.payload.id
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          )
-        };
-      } else {
-        newState = {
-          ...state,
-          items: [...state.items, { ...action.payload, quantity: 1 }]
-        };
-      }
-      break;
-      
-    case 'REMOVE_FROM_CART':
-      newState = {
-        ...state,
-        items: state.items.filter(item => item.id !== action.payload)
-      };
-      break;
-      
-    case 'UPDATE_QUANTITY':
-      if (action.payload.quantity <= 0) {
-        newState = {
-          ...state,
-          items: state.items.filter(item => item.id !== action.payload.id)
-        };
-      } else {
-        newState = {
-          ...state,
-          items: state.items.map(item =>
-            item.id === action.payload.id
-              ? { ...item, quantity: action.payload.quantity }
-              : item
-          )
-        };
-      }
-      break;
-      
-    case 'APPLY_PROMO':
-      let discount = 0;
-      if (action.payload === 'SAVE10') {
-        discount = 10;
-      }
-      newState = {
-        ...state,
-        promoCode: action.payload,
-        discount,
-        promoError: discount === 0 ? 'Неверный промокод' : ''
-      };
-      break;
-      
-    case 'CLEAR_PROMO':
-      newState = {
-        ...state,
-        promoCode: '',
-        discount: 0,
-        promoError: ''
-      };
-      break;
-      
-    case 'CLEAR_CART':
-      newState = {
-        ...state,
-        items: [],
-        promoCode: '',
-        discount: 0,
-        promoError: ''
-      };
-      break;
-      
-    default:
-      return state;
-  }
-  
-  localStorage.setItem('cart', JSON.stringify(newState));
-  return newState;
-};
+const emptyCart = { items: [], subtotal: 0, total: 0, discount_percentage: 0, promoCode: '', promoError: '' };
 
-const initialState = {
-  items: [],
-  promoCode: '',
-  discount: 0,
-  promoError: ''
-};
+// Серверный item -> формат, который ждут компоненты
+const mapItem = (item) => ({
+  id: item.id,
+  name: item.product.title,
+  price: item.product.price,
+  images: item.product.images,
+  category: item.product.category,
+  quantity: item.quantity,
+});
+
+const normalize = (data) => ({
+  ...emptyCart,
+  items: data.items.map(mapItem),
+  subtotal: data.subtotal,
+  total: data.total,
+  discount_percentage: data.discount_percentage,
+  promoCode: data.promo_code || '',
+});
 
 export const CartProvider = ({ children }) => {
-  const [state, dispatch] = useReducer(cartReducer, initialState, () => {
-    const localData = localStorage.getItem('cart');
-    return localData ? JSON.parse(localData) : initialState;
-  });
+  const [cart, setCart] = useState(emptyCart);
+  const [loaded, setLoaded] = useState(false);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(state));
-  }, [state]);
-
-  const addToCart = (product) => {
-    dispatch({ type: 'ADD_TO_CART', payload: product });
+  //Thunk-подход: API-вызов создаётся ТОЛЬКО после проверки токена,
+  //иначе у гостя запрос уходит без авторизации и падает unhandled rejection
+  const run = (makeRequest) => {
+    if (!localStorage.getItem('token')) {
+      navigate('/login');
+      return;
+    }
+    if (!loaded) {
+      getCart()
+        .then((d) => setCart(normalize(d)))
+        .catch(() => {})
+        .finally(() => setLoaded(true));
+    }
+    makeRequest()
+      .then((d) => setCart(normalize(d)))
+      .catch((e) => setCart((c) => ({ ...c, promoError: e.message })));
   };
 
-  const removeFromCart = (productId) => {
-    dispatch({ type: 'REMOVE_FROM_CART', payload: productId });
-  };
+  const addToCart = (product) => run(() => addCartItem(product.id));
+  const updateQuantity = (id, quantity) => run(() => updateCartItem(id, quantity));
+  const removeFromCart = (id) => run(() => deleteCartItem(id));
+  const clearCart = () =>
+    run(() => Promise.all(cart.items.map((i) => deleteCartItem(i.id))).then(getCart));
 
-  const updateQuantity = (id, quantity) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
-  };
-
-  const applyPromo = (code) => {
-    dispatch({ type: 'APPLY_PROMO', payload: code });
-  };
-
-  const clearPromo = () => {
-    dispatch({ type: 'CLEAR_PROMO' });
-  };
-
-  const clearCart = () => {
-    dispatch({ type: 'CLEAR_CART' });
-  };
-
-  const getCartCount = () => {
-    return state.items.reduce((total, item) => total + item.quantity, 0);
-  };
-
-  const getCartTotal = () => {
-    const subtotal = state.items.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0
+  const applyPromo = (code) =>
+    run(() =>
+      applyPromoCode(code).catch((e) => {
+        setCart((c) => ({ ...c, promoError: e.message }));
+        throw e;
+      })
     );
-    const tax = subtotal * 0.08;
-    const discount = ((subtotal + tax) * state.discount) / 100;
-    return {
-      subtotal: subtotal.toFixed(2),
-      discount: discount.toFixed(2),
-      tax: tax.toFixed(2),
-      total: (subtotal - discount).toFixed(2)
-    };
-  };
+
+  const clearPromo = () =>
+    setCart((c) => ({ ...c, promoCode: '', discount_percentage: 0, promoError: '' }));
+
+  const getCartCount = () => cart.items.reduce((t, i) => t + i.quantity, 0);
+  const getCartTotal = () => ({
+    subtotal: cart.subtotal.toFixed(2),
+    discount: (cart.subtotal - cart.total).toFixed(2),
+    tax: '0.00',
+    total: cart.total.toFixed(2),
+  });
 
   return (
     <CartContext.Provider
       value={{
-        cart: state,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        applyPromo,
-        clearPromo,
-        clearCart,
-        getCartCount,
-        getCartTotal
+        cart, addToCart, removeFromCart, updateQuantity,
+        applyPromo, clearPromo, clearCart, getCartCount, getCartTotal,
       }}
     >
       {children}
@@ -170,9 +88,7 @@ export const CartProvider = ({ children }) => {
 };
 
 export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error('useCart must be used within CartProvider');
-  }
-  return context;
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error('useCart must be used within CartProvider');
+  return ctx;
 };
