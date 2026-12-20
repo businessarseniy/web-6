@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from './AuthContext';
 import {
   getCart, addCartItem, updateCartItem, deleteCartItem, applyPromoCode,
 } from '../api/client';
@@ -31,6 +32,16 @@ export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(emptyCart);
   const [loaded, setLoaded] = useState(false);
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  // выход из аккаунта: корзина конкретного пользователя не должна
+  // оставаться на экране у следующего (гостевого) пользователя
+  useEffect(() => {
+    if (!user) {
+      setCart(emptyCart);
+      setLoaded(false);
+    }
+  }, [user]);
 
   //Thunk-подход: API-вызов создаётся ТОЛЬКО после проверки токена,
   //иначе у гостя запрос уходит без авторизации и падает unhandled rejection
