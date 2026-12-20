@@ -243,9 +243,11 @@ const Product = () => {
               <button
                 className={`product__add-btn ${isInCart ? 'product__add-btn--in-cart' : ''}`}
                 onClick={handleAddToCart}
+                disabled={!product.inStock}
+                title={product.inStock ? '' : 'Нет в наличии'}
               >
                 <FiShoppingCart size={20} />
-                <span>{isInCart ? 'In Cart' : 'Add to Cart'}</span>
+                <span>{product.inStock ? (isInCart ? 'In Cart' : 'Add to Cart') : 'Out of Stock'}</span>
               </button>
               <button className="product__buy-btn" onClick={() => {
                 addToCart(product);

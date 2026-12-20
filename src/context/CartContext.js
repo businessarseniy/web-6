@@ -56,7 +56,10 @@ export const CartProvider = ({ children }) => {
     }
     makeRequest()
       .then((d) => setCart(normalize(d)))
-      .catch((e) => setCart((c) => ({ ...c, promoError: e.message })));
+      .catch((e) => {
+        setCart((c) => ({ ...c, promoError: e.message }));
+        alert(e.message);
+      });
   };
 
   const addToCart = (product) => run(() => addCartItem(product.id));
