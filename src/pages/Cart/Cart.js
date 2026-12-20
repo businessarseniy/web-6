@@ -63,7 +63,7 @@ const Cart = () => {
               <span>Tax (8%)</span>
               <span>${tax}</span>
             </div>
-            
+
             {parseFloat(discount) > 0 && (
               <div className="cart__summary-row cart__summary-row--discount">
                 <span>Discount ({cart.discount_percentage}%)</span>

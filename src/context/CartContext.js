@@ -7,7 +7,7 @@ import {
 
 const CartContext = createContext();
 
-const emptyCart = { items: [], subtotal: 0, total: 0, discount_percentage: 0, promoCode: '', promoError: '' };
+const emptyCart = { items: [], subtotal: 0, tax: 0, total: 0, discount_amount: 0, discount_percentage: 0, promoCode: '', promoError: '' };
 
 // Серверный item -> формат, который ждут компоненты
 const mapItem = (item) => ({
@@ -23,7 +23,9 @@ const normalize = (data) => ({
   ...emptyCart,
   items: data.items.map(mapItem),
   subtotal: data.subtotal,
+  tax: data.tax,
   total: data.total,
+  discount_amount: data.discount_amount,
   discount_percentage: data.discount_percentage,
   promoCode: data.promo_code || '',
 });
@@ -77,8 +79,8 @@ export const CartProvider = ({ children }) => {
   const getCartCount = () => cart.items.reduce((t, i) => t + i.quantity, 0);
   const getCartTotal = () => ({
     subtotal: cart.subtotal.toFixed(2),
-    discount: (cart.subtotal - cart.total).toFixed(2),
-    tax: '0.00',
+    tax: cart.tax.toFixed(2),
+    discount: cart.discount_amount.toFixed(2),
     total: cart.total.toFixed(2),
   });
 
