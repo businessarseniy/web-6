@@ -1,4 +1,8 @@
-const BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+// prod-сборка (Vercel) по умолчанию ходит на Render-деплой; dev — на локальный бэкенд
+const BASE = process.env.REACT_APP_API_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://web-7-qj85.onrender.com'
+    : 'http://localhost:8000');
 
 // API отдаёт title (по ТЗ), фронт исторически использует name — мапим в одном месте
 export const mapProduct = (p) => ({
