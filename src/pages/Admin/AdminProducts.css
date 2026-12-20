@@ -94,3 +94,47 @@
   border-color: #ff6b35;
   color: #ff6b35;
 }
+
+.admin__slots {
+  display: flex;
+  gap: 12px;
+}
+
+.admin__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 140px;
+  height: 140px;
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  justify-content: center;
+  transition: border-color 0.2s ease;
+}
+
+.admin__slot:hover {
+  border-color: #ff6b35;
+}
+
+.admin__slot-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin__slot-plus {
+  font-size: 40px;
+  color: #9ca3af;
+  line-height: 1;
+}
+
+.admin__slot-label {
+  font-size: 11px;
+  color: #6b7280;
+  padding: 0 6px 4px;
+  text-align: center;
+  word-break: break-all;
+}

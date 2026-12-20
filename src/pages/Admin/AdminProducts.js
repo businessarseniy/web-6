@@ -4,16 +4,22 @@ import {
 } from '../../api/client';
 import './AdminProducts.css';
 
+// слот картинки: либо уже загруженный URL, либо выбранный файл (загружается при сохранении)
+const emptySlot = { url: '', file: null, preview: '' };
+const emptySlots = () => [emptySlot, emptySlot, emptySlot].map((s) => ({ ...s }));
+
 const EMPTY_FORM = {
   title: '', description: '', price: 0, rating: 0,
-  stock_quantity: 0, category: '', images: ['', '', ''],
+  stock_quantity: 0, category: '',
 };
 
 const AdminProducts = () => {
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [slots, setSlots] = useState(emptySlots());
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const load = () =>
     getProducts({ limit: 100 })
@@ -23,26 +29,44 @@ const AdminProducts = () => {
   useEffect(() => { load(); }, []);
 
   const setField = (name, value) => setForm((f) => ({ ...f, [name]: value }));
-  const setImage = (i, value) =>
-    setForm((f) => ({ ...f, images: f.images.map((im, idx) => (idx === i ? value : im)) }));
 
-  const uploadFile = async (i, file) => {
+  const setSlot = (i, patch) =>
+    setSlots((old) => old.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
+
+  const pickFile = (i, file) => {
     if (!file) return;
-    setMessage(`Uploading image ${i + 1}...`);
-    try {
-      const url = await uploadImage(file);
-      setImage(i, url);
-      setMessage(`Image ${i + 1} uploaded to Supabase Storage`);
-    } catch (err) {
-      setMessage(err.message);
+    if (!file.type.startsWith('image/')) {
+      setMessage('Файл должен быть изображением');
+      return;
     }
+    // локальное превью до загрузки в хранилище
+    const preview = URL.createObjectURL(file);
+    setSlot(i, { file, preview, url: '' });
   };
 
   const submit = async (e) => {
     e.preventDefault();
     setMessage('');
+    setBusy(true);
     try {
-      const payload = { ...form, price: Number(form.price), rating: Number(form.rating), stock_quantity: Number(form.stock_quantity) };
+      // 1. загружаем выбранные файлы в Supabase Storage, собираем итоговые URL
+      const urls = [];
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        if (slot.file) {
+          setMessage(`Uploading image ${i + 1}...`);
+          urls.push(await uploadImage(slot.file));
+        } else if (slot.url) {
+          urls.push(slot.url);
+        }
+      }
+      if (urls.length < 3) {
+        setBusy(false);
+        setMessage('Нужны все 3 картинки (выберите файлы или оставьте существующие при редактировании)');
+        return;
+      }
+
+      const payload = { ...form, price: Number(form.price), rating: Number(form.rating), stock_quantity: Number(form.stock_quantity), images: urls };
       if (editingId) {
         await updateProduct(editingId, payload);
         setMessage('Product updated');
@@ -50,21 +74,23 @@ const AdminProducts = () => {
         await createProduct(payload);
         setMessage('Product created');
       }
+      slots.forEach((s) => s.preview && URL.revokeObjectURL(s.preview));
       setForm(EMPTY_FORM);
+      setSlots(emptySlots());
       setEditingId(null);
       load();
     } catch (err) {
       setMessage(err.message);
+    } finally {
+      setBusy(false);
     }
   };
 
   const startEdit = (p) => {
     setEditingId(p.id);
-    setForm({
-      title: p.title, description: p.description, price: p.price, rating: p.rating,
-      stock_quantity: p.stock_quantity, category: p.category,
-      images: [...p.images, '', '', ''].slice(0, 3),
-    });
+    setForm({ title: p.title, description: p.description, price: p.price, rating: p.rating, stock_quantity: p.stock_quantity, category: p.category });
+    // при редактировании существующие картинки остаются как URL, их можно заменить файлами
+    setSlots(p.images.slice(0, 3).map((url) => ({ url, file: null, preview: url })));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -100,22 +126,29 @@ const AdminProducts = () => {
           <input className="admin__input" placeholder="Category" value={form.category}
                  onChange={(e) => setField('category', e.target.value)} />
         </div>
-        {form.images.map((img, i) => (
-          <div key={i} className="admin__image-row">
-            <input className="admin__input" placeholder={`Image URL ${i + 1}`} value={img}
-                   onChange={(e) => setImage(i, e.target.value)} required />
-            <label className="admin__upload-btn">
-              Upload
+
+        <div className="admin__slots">
+          {slots.map((slot, i) => (
+            <label key={i} className="admin__slot">
+              {slot.preview
+                ? <img src={slot.preview} alt={`Image ${i + 1}`} className="admin__slot-preview" />
+                : <span className="admin__slot-plus">+</span>}
+              <span className="admin__slot-label">
+                {slot.file ? `${i + 1}. ${slot.file.name}` : slot.url ? `${i + 1}. готово ✓` : `Image ${i + 1}`}
+              </span>
               <input type="file" accept="image/*" hidden
-                     onChange={(e) => uploadFile(i, e.target.files?.[0])} />
+                     onChange={(e) => pickFile(i, e.target.files?.[0])} />
             </label>
-          </div>
-        ))}
+          ))}
+        </div>
+
         <div className="admin__row">
-          <button className="admin__btn" type="submit">{editingId ? 'Save' : 'Create'}</button>
+          <button className="admin__btn" type="submit" disabled={busy}>
+            {busy ? 'Uploading...' : editingId ? 'Save' : 'Create'}
+          </button>
           {editingId && (
             <button type="button" className="admin__btn admin__btn--secondary"
-                    onClick={() => { setEditingId(null); setForm(EMPTY_FORM); }}>
+                    onClick={() => { setEditingId(null); setForm(EMPTY_FORM); setSlots(emptySlots()); }}>
               Cancel
             </button>
           )}
